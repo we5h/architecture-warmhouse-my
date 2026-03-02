@@ -60,15 +60,21 @@
 
 **Диаграмма контейнеров (Containers)**
 
-Добавьте диаграмму.
+![Container-FitLife_Container_Diagram.png](diagrams%2Fcontainer%2FContainer-FitLife_Container_Diagram.png)
 
 **Диаграмма компонентов (Components)**
 
-Добавьте диаграмму для каждого из выделенных микросервисов.
+![Component_HeatControlService-SmartHouse_Web_Application_Component_Diagram.png](diagrams%2Fcomponent%2FComponent_HeatControlService-SmartHouse_Web_Application_Component_Diagram.png)
+
+![Component_GateControlService-SmartHouse_Web_Application_Component_Diagram.png](diagrams%2Fcomponent%2FComponent_GateControlService-SmartHouse_Web_Application_Component_Diagram.png)
+
+![Component_HomeObserveService-SmartHouse_Web_Application_Component_Diagram.png](diagrams%2Fcomponent%2FComponent_HomeObserveService-SmartHouse_Web_Application_Component_Diagram.png)
+
+![Component_LightControlService-SmartHouse_Web_Application_Component_Diagram.png](diagrams%2Fcomponent%2FComponent_LightControlService-SmartHouse_Web_Application_Component_Diagram.png)
 
 **Диаграмма кода (Code)**
 
-Добавьте одну диаграмму или несколько.
+![Code_HeatControl-Heat_Control_Service_Code_Diagram.png](diagrams%2FCode%2FCode_HeatControl-Heat_Control_Service_Code_Diagram.png)
 
 # Задание 3. Разработка ER-диаграммы
 

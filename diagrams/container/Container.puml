@@ -1,0 +1,37 @@
+@startuml
+title FitLife Container Diagram
+
+top to bottom direction
+
+!includeurl https://raw.githubusercontent.com/RicardoNiepel/C4-PlantUML/master/C4_Component.puml
+
+Person(user, "User", "A user of the smart house system")
+System(SmartHouseSystem, "SmartHouse System", "System managing smart home devices")
+
+Container_Boundary(SmartHouseSystem, "SmartHouse System") {
+  Container(HeatControlService, "HeatControlService", "Go, Gin", "Handles heating")
+  Container(LightControlService, "LightControlService", "Handles light control")
+  Container(GatesControlService, "GatesControlService", "Handles auto-gates")
+  Container(HomeObserveControlService, "HomeObserveControlService", "Handles home observation")
+  Container(Database, "Database", "PostgreSQL", "Stores services data")
+}
+
+System_Ext(TemperatureSensor, "Temperature sensor", "A sensor which return local temperature")
+System_Ext(GatePositionDevice, "GatePositionDevice", "A device which allows to open/close the gates")
+System_Ext(CameraDevice, "RemoteCamera", "An online webcam")
+System_Ext(LightDevice, "LightDevice", "Any light device")
+
+Rel(user, SmartHouseSystem, "Uses the system")
+
+Rel(HeatControlService,Database,"Reads/Writes user data")
+Rel(HeatControlService,TemperatureSensor,"Reads sensors data")
+
+Rel(GatesControlService,Database,"Reads/Writes user data")
+Rel(GatesControlService,GatePositionDevice,"Calls device data")
+
+Rel(LightControlService,Database,"Reads/Writes user data")
+Rel(LightControlService,LightDevice,"Turns on/off the light")
+
+Rel(HomeObserveControlService,Database,"Reads/Writes user data")
+Rel(HomeObserveControlService,CameraDevice,"Calls video signal via RTMP")
+@enduml

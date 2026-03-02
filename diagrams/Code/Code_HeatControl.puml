@@ -1,0 +1,26 @@
+@startuml
+title Heat Control Service Code Diagram
+
+top to bottom direction
+
+!includeurl https://raw.githubusercontent.com/RicardoNiepel/C4-PlantUML/master/C4_Component.puml
+
+class Sensor {
+  +String name
+  +SensorType type
+  +String location
+  +Float value
+  +String unit
+  +String status
+  +Time last_updated
+  +Time last_created
+  +void GetTemperature()
+  +void GetTemperatureById()
+  +void CreateSensor()
+  +void UpdateSensor()
+  +void UpdateSensorValue()
+  +void DeleteSensor()
+  +void GetTemperatureByLocation()
+}
+
+@enduml

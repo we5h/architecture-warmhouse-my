@@ -1,18 +1,16 @@
 @startuml
-title WarmHouse Context Diagram
+title SmartHouse Context Diagram
 
 top to bottom direction
 
 !includeurl https://raw.githubusercontent.com/RicardoNiepel/C4-PlantUML/master/C4_Component.puml
 
-Person(user, "User", "A user of the fitness club system")
-Person(admin, "Service manager", "An engineer of WarmHouse")
-System(WarmHouseSystem, "WarmHouse System", "System managing heating, allows temperature check")
+Person(user, "User", "A user of the smart house system")
+System(SmartHouseSystem, "SmartHouse System", "System managing devices")
 
 System_Ext(sensor, "Temperature sensor", "A sensor which return local temperature")
 
-Rel(user, WarmHouseSystem, "Uses the system")
-Rel(admin,WarmHouseSystem,"Installs system and the sensors")
-Rel(WarmHouseSystem,sensor,"Fetch temperature data")
+Rel(user, SmartHouseSystem, "Uses the system")
+Rel(SmartHouseSystem,sensor,"Fetch temperature data")
 
 @enduml
