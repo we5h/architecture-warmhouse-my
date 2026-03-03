@@ -1,0 +1,55 @@
+@startuml title Auth Service - Component Diagram
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Component.puml
+
+Person(user, "User", "Authenticates and authorizes")
+Person(admin, "Admin", "Manages users and roles")
+System_Ext(nginx, "Nginx", "API Gateway")
+System_Ext(house_service, "House Service", "Validates user permissions")
+System_Ext(device_service, "Device Service", "Validates user permissions")
+System_Ext(message_queue, "Message Queue", "RabbitMQ")
+
+rectangle "PostgreSQL Server" as Database {
+  package "Cluster" {
+    database "AuthDB" as authdb
+    database "MainDB" as maindb
+  }
+}
+
+Container_Boundary(auth_service, "Auth Service") {
+  Component(api_controller, "API Controller", "Go", "Handles auth requests")
+  Component(auth_manager, "Auth Manager", "Go", "Core auth logic")
+  Component(user_manager, "User Manager", "Go", "Manages user accounts")
+  Component(token_manager, "Token Manager", "Go", "Issues and validates tokens")
+  Component(auth_repository, "Auth Repository", "Go", "Database access layer")
+  Component(event_publisher, "Event Publisher", "Go", "Sends auth events")
+}
+
+' External gateway
+Rel(user, nginx, "Sends authentication requests", "HTTP")
+Rel(admin, nginx, "Sends management requests", "HTTP")
+Rel(nginx, api_controller, "Forwards requests", "HTTP")
+
+' Internal component relationships
+Rel(api_controller, auth_manager, "Delegates requests")
+Rel(auth_manager, user_manager, "Manages users")
+Rel(auth_manager, token_manager, "Generates tokens")
+Rel(auth_manager, auth_repository, "Performs DB operations")
+Rel(auth_manager, event_publisher, "Triggers events")
+
+' External relationships
+Rel(api_controller, house_service, "Validates permissions", "HTTP")
+Rel(api_controller, device_service, "Validates permissions", "HTTP")
+Rel(event_publisher, message_queue, "Sends auth events", "AMQP")
+Rel(auth_repository, authdb, "Reads/writes user data")
+
+' Key responsibilities
+note right of auth_manager
+  <b>Auth Manager Responsibilities</b>
+  - Handles authentication flow
+  - Manages user sessions
+  - Validates permissions
+  - Coordinates token generation
+  - Enforces security policies
+end note
+
+@enduml

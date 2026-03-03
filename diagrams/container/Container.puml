@@ -1,37 +1,51 @@
-@startuml
-title FitLife Container Diagram
-
-top to bottom direction
-
+@startuml title FitLife Container Diagram top to bottom direction
 !includeurl https://raw.githubusercontent.com/RicardoNiepel/C4-PlantUML/master/C4_Component.puml
 
 Person(user, "User", "A user of the smart house system")
+Person(admin, "Admin", "Manages the smart house system")
 System(SmartHouseSystem, "SmartHouse System", "System managing smart home devices")
 
 Container_Boundary(SmartHouseSystem, "SmartHouse System") {
-  Container(HeatControlService, "HeatControlService", "Go, Gin", "Handles heating")
-  Container(LightControlService, "LightControlService", "Handles light control")
-  Container(GatesControlService, "GatesControlService", "Handles auto-gates")
-  Container(HomeObserveControlService, "HomeObserveControlService", "Handles home observation")
-  Container(Database, "Database", "PostgreSQL", "Stores services data")
+  Container(GateWay, "GateWay API", "Nginx", "Distributes and balances requests")
+  Container(AuthService, "AuthService", "Go, Gin", "Authentication, authorization")
+  Container(HouseControlService, "HouseControlService", "Go, Gin", "Handles houses crud")
+  Container(DeviceControlService, "DeviceControlService", "Go, Gin", "Handles devices crud")
+  Container(TelemetryControlService, "TelemetryControlService", "Go, Gin", "Handles telemetry data crud")
+  Container(RabbitMQ, "Main BUS", "RabbitMQ")
+
+  rectangle "PostgreSQL Server" as Database {
+    package "Cluster" {
+      database "AuthDB" as authdb
+      database "MainDB" as maindb
+    }
+  }
 }
 
-System_Ext(TemperatureSensor, "Temperature sensor", "A sensor which return local temperature")
-System_Ext(GatePositionDevice, "GatePositionDevice", "A device which allows to open/close the gates")
-System_Ext(CameraDevice, "RemoteCamera", "An online webcam")
-System_Ext(LightDevice, "LightDevice", "Any light device")
+System_Ext(SmartDevice, "Any Smart Device", "A device which produce telemetry data")
 
-Rel(user, SmartHouseSystem, "Uses the system")
+Rel(user, GateWay, "Uses the system")
+Rel(admin, GateWay, "Manages the system")
 
-Rel(HeatControlService,Database,"Reads/Writes user data")
-Rel(HeatControlService,TemperatureSensor,"Reads sensors data")
+' Gateway interaction
+Rel(GateWay, AuthService, "Authentication, authorization")
+Rel(GateWay, HouseControlService, "Home requests")
+Rel(GateWay, DeviceControlService, "Device requests")
+Rel(GateWay, TelemetryControlService, "Telemetry requests")
 
-Rel(GatesControlService,Database,"Reads/Writes user data")
-Rel(GatesControlService,GatePositionDevice,"Calls device data")
+' Services interaction
+Rel(AuthService, authdb, "Reads/Writes user data")
+Rel(AuthService, RabbitMQ, "Requests data via bus")
+Rel(HouseControlService, maindb, "Reads/Writes house data")
+Rel(HouseControlService, RabbitMQ, "Requests data via bus")
+Rel(TelemetryControlService, maindb, "Reads/Writes telemetry data")
+Rel(TelemetryControlService, RabbitMQ, "Requests data via bus")
+Rel(TelemetryControlService, SmartDevice, "Fetch telemetry data")
+Rel(DeviceControlService, maindb, "Reads/Writes device data")
+Rel(DeviceControlService, RabbitMQ, "Requests data via bus")
 
-Rel(LightControlService,Database,"Reads/Writes user data")
-Rel(LightControlService,LightDevice,"Turns on/off the light")
+' Cross-service HTTP communications
+Rel(DeviceControlService, HouseControlService, "Validates home ownership", "HTTP")
+Rel(TelemetryControlService, DeviceControlService, "Fetches device info", "HTTP")
+Rel(HouseControlService, DeviceControlService, "Manages device assignments", "HTTP")
 
-Rel(HomeObserveControlService,Database,"Reads/Writes user data")
-Rel(HomeObserveControlService,CameraDevice,"Calls video signal via RTMP")
 @enduml

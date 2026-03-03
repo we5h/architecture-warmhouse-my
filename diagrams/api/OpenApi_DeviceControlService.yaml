@@ -1,0 +1,147 @@
+openapi: 3.0.0
+info:
+  title: Device Service API
+  version: 1.0.0
+servers:
+  - url: https://api.smarthouse.com/devices
+paths:
+  /devices:
+    post:
+      summary: Register device
+      description: Creates a new device in the system
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [name, type, house_id]
+              properties:
+                name:
+                  type: string
+                  example: "Thermostat"
+                type:
+                  type: string
+                  example: "thermostat"
+                house_id:
+                  type: integer
+                  example: 101
+      responses:
+        '201':
+          description: Device successfully created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Device'
+              example:
+                id: 201
+                name: "Thermostat"
+                type: "thermostat"
+                status: "online"
+                house_id: 101
+                owner_id: 55
+                created_at: "2023-10-05T14:48:00Z"
+                updated_at: "2023-10-05T14:48:00Z"
+        '400':
+          description: Validation error
+          content:
+            application/json:
+              example:
+                error: "Validation error"
+                message: "House ID is required"
+  /devices/{device_id}:
+    get:
+      summary: Get device by ID
+      parameters:
+        - name: device_id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        '200':
+          description: Device found
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Device'
+        '404':
+          description: Device not found
+          content:
+            application/json:
+              example:
+                error: "Not found"
+                message: "Device with ID 999 does not exist"
+  /devices/{device_id}:
+    put:
+      summary: Update device
+      parameters:
+        - name: device_id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                name:
+                  type: string
+                type:
+                  type: string
+                status:
+                  type: string
+                  enum: [online, offline, maintenance]
+      responses:
+        '200':
+          description: Device updated
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Device'
+        '404':
+          description: Device not found
+components:
+  schemas:
+    Device:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 201
+        name:
+          type: string
+          example: "Thermostat"
+        type:
+          type: string
+          example: "thermostat"
+        status:
+          type: string
+          example: "online"
+          enum: [online, offline, maintenance]
+        house_id:
+          type: integer
+          example: 101
+        owner_id:
+          type: integer
+          example: 55
+        created_at:
+          type: string
+          format: date-time
+          example: "2023-10-05T14:48:00Z"
+        updated_at:
+          type: string
+          format: date-time
+          example: "2023-10-05T15:30:22Z"
+      required:
+        - id
+        - name
+        - type
+        - status
+        - house_id
+        - owner_id
+        - created_at
+        - updated_at

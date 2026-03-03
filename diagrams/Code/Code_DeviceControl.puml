@@ -1,0 +1,54 @@
+@startuml title Device Control Service Code Diagram
+top to bottom direction
+!includeurl https://raw.githubusercontent.com/RicardoNiepel/C4-PlantUML/master/C4_Component.puml
+
+class Device {
+  +int id
+  +string name
+  +string type
+  +string status
+  +int owner_id
+  +int house_id
+  +datetime created_at
+  +datetime updated_at
+  +jsonb settings
+  +jsonb state
+
+  +void CreateDevice()
+  +void UpdateDevice()
+  +void DeleteDevice()
+  +Device GetDeviceById(int id)
+  +List<Device> GetDevicesByHouse(int house_id)
+  +void UpdateDeviceStatus(string new_status)
+  +bool ValidateOwnership(int user_id)
+  +void UpdateDeviceSettings(jsonb new_settings)
+}
+
+class DeviceRepository {
+  +Device Save(Device device)
+  +Device FindById(int id)
+  +List<Device> FindByHouse(int house_id)
+  +bool Delete(int id)
+  +void UpdateStatus(int id, string status)
+  +void UpdateSettings(int id, jsonb settings)
+}
+
+class DeviceService {
+  +Device RegisterDevice(Device device)
+  +Device UpdateDeviceSettings(int device_id, jsonb settings)
+  +bool ValidateDeviceOwnership(int device_id, int user_id)
+  +void ProcessDeviceStateUpdate(int device_id, jsonb state)
+  +List<Device> GetUserDevices(int user_id)
+}
+
+DeviceRepository ..> Device : manages
+DeviceService ..> DeviceRepository : uses
+DeviceService ..> Device : operates
+
+note left
+  Key relationships:
+  - DeviceRepository handles DB operations
+  - DeviceService contains business logic
+  - Device is core domain entity
+end note
+@enduml

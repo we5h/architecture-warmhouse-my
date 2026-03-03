@@ -1,0 +1,120 @@
+@startuml title Smart House System ER Diagram
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Container.puml
+
+' ======================
+' AUTH DATABASE
+' ======================
+rectangle "AuthDB" {
+  entity User {
+    * id : integer
+    username : string
+    email : string
+    password_hash : string
+    created_at : timestamp
+    updated_at : timestamp
+  }
+
+  entity Role {
+    * id : integer
+    name : string
+    description : string
+  }
+
+  entity Permission {
+    * id : integer
+    name : string
+    description : string
+  }
+
+  entity Token {
+    * id : integer
+    user_id : integer
+    token : string
+    expires_at : timestamp
+    created_at : timestamp
+  }
+
+  entity UserRole {
+    * user_id : integer
+    * role_id : integer
+  }
+
+  entity RolePermission {
+    * role_id : integer
+    * permission_id : integer
+  }
+}
+
+' ======================
+' MAIN DATABASE
+' ======================
+rectangle "MainDB" {
+  entity House {
+    * id : integer
+    name : string
+    owner_id : integer
+    created_at : timestamp
+    updated_at : timestamp
+  }
+
+  entity Device {
+    * id : integer
+    name : string
+    type : string
+    status : string
+    house_id : integer
+    owner_id : integer
+    created_at : timestamp
+    updated_at : timestamp
+  }
+
+  entity DeviceProperty {
+    * device_id : integer
+    property_name : string
+    value : jsonb
+    updated_at : timestamp
+  }
+
+  entity DeviceState {
+    * device_id : integer
+    state_name : string
+    value : jsonb
+    timestamp : timestamp
+  }
+
+  entity Telemetry {
+    * id : integer
+    device_id : integer
+    value : numeric
+    type : string
+    timestamp : timestamp
+  }
+}
+
+' ======================
+' RELATIONSHIPS
+' ======================
+User ||--o{ UserRole : "1 to N"
+Role ||--o{ UserRole : "1 to N"
+Role ||--o{ RolePermission : "1 to N"
+Permission ||--o{ RolePermission : "1 to N"
+User ||--o{ Token : "1 to N"
+
+User ||--o{ House : "owns >"
+House ||--o{ Device : "contains >"
+Device ||--o{ DeviceProperty : "has >"
+Device ||--o{ DeviceState : "has >"
+Device ||--o{ Telemetry : "generates >"
+
+' Cross-DB relationships (logical)
+User ||..o{ Device : "owns >"
+User ||..o{ House : "owns >"
+
+' Key for relationships
+legend top
+  ||--o{ : One-to-Many
+  ||..o{ : Logical cross-DB relationship
+  * : Primary key
+  #Green : Cross-database relationship
+end legend
+@enduml

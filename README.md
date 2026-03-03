@@ -60,7 +60,7 @@
 
 **Диаграмма контейнеров (Containers)**
 
-![Container-FitLife_Container_Diagram.png](diagrams%2Fcontainer%2FContainer-FitLife_Container_Diagram.png)
+
 
 **Диаграмма компонентов (Components)**
 

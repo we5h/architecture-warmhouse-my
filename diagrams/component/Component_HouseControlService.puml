@@ -1,0 +1,50 @@
+@startuml title House Control Service - Component Diagram
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Component.puml
+
+Person(user, "User", "Manages homes and rooms")
+Person(admin, "Admin", "Configures house settings")
+System_Ext(nginx, "Nginx", "API Gateway")
+System_Ext(auth_service, "Auth Service", "Validates user permissions")
+System_Ext(device_service, "Device Service", "Manages devices in homes")
+System_Ext(message_queue, "Message Queue", "RabbitMQ")
+
+rectangle "PostgreSQL Server" as Database {
+  package "Cluster" {
+    database "AuthDB" as authdb
+    database "MainDB" as maindb
+  }
+}
+
+Container_Boundary(house_service, "House Control Service") {
+  Component(api_controller, "API Controller", "Go", "Handles house requests")
+  Component(house_manager, "House Manager", "Go", "Core house logic")
+  Component(house_repository, "House Repository", "Go", "Database access layer")
+  Component(event_publisher, "Event Publisher", "Go", "Sends house events")
+}
+
+' External gateway
+Rel(user, nginx, "Sends house requests", "HTTP")
+Rel(admin, nginx, "Sends configuration requests", "HTTP")
+Rel(nginx, api_controller, "Forwards requests", "HTTP")
+
+' Internal component relationships
+Rel(api_controller, house_manager, "Delegates requests")
+Rel(house_manager, house_repository, "Performs DB operations")
+Rel(house_manager, event_publisher, "Triggers events")
+
+' External relationships
+Rel(api_controller, auth_service, "Validates permissions", "HTTP")
+Rel(house_manager, device_service, "Validates device ownership", "HTTP")
+Rel(event_publisher, message_queue, "Sends house events", "AMQP")
+Rel(house_repository, maindb, "Reads/writes house data")
+
+' Key responsibilities
+note right of house_manager
+  <b>House Manager Responsibilities</b>
+  - Creates and manages homes
+  - Validates device assignments
+  - Enforces access controls
+  - Coordinates with other services
+end note
+
+@enduml
