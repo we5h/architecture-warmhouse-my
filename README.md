@@ -47,12 +47,11 @@
 3. Изменения в одной части приложения могут непредсказуемо влиять на другие части. 
 4. При каждом изменении приходится тестировать всё приложение целиком.
 
- Сейчас и можно было весь функционал впихнуть в монолит, но для игры "вдолгую" поддерживать и разворачивать этот модульный монолит будет сложно.
 
 
 ### 5. Визуализация контекста системы — диаграмма С4
 
-![Context-WarmHouse_Context_Diagram.png](diagrams/context/Context-WarmHouse_Context_Diagram.png)
+![Context-WarmHouse_Context_Diagram.png](diagrams%2Fcontext%2FContext-WarmHouse_Context_Diagram.png)
 
 # Задание 2. Проектирование микросервисной архитектуры
 
@@ -60,35 +59,31 @@
 
 **Диаграмма контейнеров (Containers)**
 
-
+![title_SmartHouse_Container_Diagram_top_to_bottom_direction.png](diagrams%2Fcontainer%2Ftitle_SmartHouse_Container_Diagram_top_to_bottom_direction.png)
 
 **Диаграмма компонентов (Components)**
 
-![Component_HeatControlService-SmartHouse_Web_Application_Component_Diagram.png](diagrams%2Fcomponent%2FComponent_HeatControlService-SmartHouse_Web_Application_Component_Diagram.png)
-
-![Component_GateControlService-SmartHouse_Web_Application_Component_Diagram.png](diagrams%2Fcomponent%2FComponent_GateControlService-SmartHouse_Web_Application_Component_Diagram.png)
-
-![Component_HomeObserveService-SmartHouse_Web_Application_Component_Diagram.png](diagrams%2Fcomponent%2FComponent_HomeObserveService-SmartHouse_Web_Application_Component_Diagram.png)
-
-![Component_LightControlService-SmartHouse_Web_Application_Component_Diagram.png](diagrams%2Fcomponent%2FComponent_LightControlService-SmartHouse_Web_Application_Component_Diagram.png)
-
+![title_Auth_Service___Component_Diagram.png](diagrams%2Fcomponent%2Ftitle_Auth_Service___Component_Diagram.png)
+![title_Device_Control_Service___Component_Diagram.png](diagrams%2Fcomponent%2Ftitle_Device_Control_Service___Component_Diagram.png)
+![title_House_Control_Service___Component_Diagram.png](diagrams%2Fcomponent%2Ftitle_House_Control_Service___Component_Diagram.png)
+![title_Telemetry_Control_Service___Component_Diagram.png](diagrams%2Fcomponent%2Ftitle_Telemetry_Control_Service___Component_Diagram.png)
 **Диаграмма кода (Code)**
 
-![Code_HeatControl-Heat_Control_Service_Code_Diagram.png](diagrams%2FCode%2FCode_HeatControl-Heat_Control_Service_Code_Diagram.png)
+![title_Device_Control_Service_Code_Diagram.png](diagrams%2FCode%2Ftitle_Device_Control_Service_Code_Diagram.png)
 
 # Задание 3. Разработка ER-диаграммы
 
-Добавьте сюда ER-диаграмму. Она должна отражать ключевые сущности системы, их атрибуты и тип связей между ними.
+![title_Smart_House_System_ER_Diagram.png](diagrams%2FER%2Ftitle_Smart_House_System_ER_Diagram.png)
 
 # Задание 4. Создание и документирование API
 
 ### 1. Тип API
 
-Укажите, какой тип API вы будете использовать для взаимодействия микросервисов. Объясните своё решение.
+Для моей системы оптимально разделение: REST API для управления сущностями (CRUD) и AsyncAPI для работы с потоками данных и событиями в шине RabbitMQ.
 
 ### 2. Документация API
 
-Здесь приложите ссылки на документацию API для микросервисов, которые вы спроектировали в первой части проектной работы. Для документирования используйте Swagger/OpenAPI или AsyncAPI.
+[OpenApi_DeviceControlService.yaml](diagrams%2Fapi%2FOpenApi_DeviceControlService.yaml)
 
 # Задание 5. Работа с docker и docker-compose
 

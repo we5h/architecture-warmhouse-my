@@ -1,4 +1,4 @@
-@startuml title FitLife Container Diagram top to bottom direction
+@startuml title SmartHouse Container Diagram top to bottom direction
 !includeurl https://raw.githubusercontent.com/RicardoNiepel/C4-PlantUML/master/C4_Component.puml
 
 Person(user, "User", "A user of the smart house system")
