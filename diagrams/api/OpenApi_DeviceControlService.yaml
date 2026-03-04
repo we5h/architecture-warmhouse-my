@@ -49,15 +49,16 @@ paths:
               example:
                 error: "Validation error"
                 message: "House ID is required"
+
   /devices/{device_id}:
+    parameters:
+      - name: device_id
+        in: path
+        required: true
+        schema:
+          type: integer
     get:
       summary: Get device by ID
-      parameters:
-        - name: device_id
-          in: path
-          required: true
-          schema:
-            type: integer
       responses:
         '200':
           description: Device found
@@ -72,15 +73,8 @@ paths:
               example:
                 error: "Not found"
                 message: "Device with ID 999 does not exist"
-  /devices/{device_id}:
-    put:
+    patch:
       summary: Update device
-      parameters:
-        - name: device_id
-          in: path
-          required: true
-          schema:
-            type: integer
       requestBody:
         required: true
         content:
@@ -104,6 +98,20 @@ paths:
                 $ref: '#/components/schemas/Device'
         '404':
           description: Device not found
+    delete:
+      summary: Delete device
+      description: Removes a device from the system by its ID
+      responses:
+        '204':
+          description: Device deleted successfully
+        '404':
+          description: Device not found
+          content:
+            application/json:
+              example:
+                error: "Not found"
+                message: "Device with ID 999 does not exist"
+
 components:
   schemas:
     Device:
