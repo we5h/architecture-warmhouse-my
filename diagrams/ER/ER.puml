@@ -1,5 +1,5 @@
-@startuml title Smart House System ER Diagram
-!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Container.puml
+@startuml
+title Smart House System ER Diagram
 
 ' ======================
 ' AUTH DATABASE
@@ -57,13 +57,18 @@ rectangle "MainDB" {
     updated_at : timestamp
   }
 
+  entity DeviceType {
+    * id : integer
+    name : string
+    description : string
+  }
+
   entity Device {
     * id : integer
     name : string
-    type : string
+    type_id : integer
     status : string
     house_id : integer
-    owner_id : integer
     created_at : timestamp
     updated_at : timestamp
   }
@@ -75,12 +80,25 @@ rectangle "MainDB" {
     updated_at : timestamp
   }
 
-  entity DeviceState {
-    * device_id : integer
-    state_name : string
-    value : jsonb
-    timestamp : timestamp
-  }
+entity DeviceState {
+  * id : integer
+  device_id : integer
+  state_name : string
+  value : jsonb
+  updated_at : timestamp
+}
+
+note right of DeviceProperty
+  DeviceProperty — текущие конфигурационные
+  свойства устройства (без хранения истории)
+  UNIQUE(device_id, property_name)
+end note
+
+note right of DeviceState
+  DeviceState — текущее операционное
+  состояние устройства (обновляется в runtime)
+  UNIQUE(device_id, state_name)
+end note
 
   entity Telemetry {
     * id : integer
@@ -102,19 +120,12 @@ User ||--o{ Token : "1 to N"
 
 User ||--o{ House : "owns >"
 House ||--o{ Device : "contains >"
-Device ||--o{ DeviceProperty : "has >"
-Device ||--o{ DeviceState : "has >"
+DeviceType ||--o{ Device : "defines >"
+Device ||--o{ DeviceProperty : "has current properties >"
+Device ||--o{ DeviceState : "has current states >"
 Device ||--o{ Telemetry : "generates >"
 
 ' Cross-DB relationships (logical)
-User ||..o{ Device : "owns >"
 User ||..o{ House : "owns >"
 
-' Key for relationships
-legend top
-  ||--o{ : One-to-Many
-  ||..o{ : Logical cross-DB relationship
-  * : Primary key
-  #Green : Cross-database relationship
-end legend
 @enduml

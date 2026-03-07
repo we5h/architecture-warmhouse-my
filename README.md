@@ -88,7 +88,7 @@
 ![Component_TelemetryControlService-Telemetry_Control_Service___Component_Diagram.png](diagrams%2Fcomponent%2FComponent_TelemetryControlService-Telemetry_Control_Service___Component_Diagram.png)
 **Диаграмма кода (Code)**
 
-![title_Device_Control_Service_Code_Diagram.png](diagrams%2FCode%2Ftitle_Device_Control_Service_Code_Diagram.png)
+![ER-Smart_House_System_ER_Diagram.png](diagrams%2FER%2FER-Smart_House_System_ER_Diagram.png)
 
 # Задание 3. Разработка ER-диаграммы
 
