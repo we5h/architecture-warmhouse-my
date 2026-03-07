@@ -1,12 +1,15 @@
-@startuml title Auth Service - Component Diagram
+@startuml
+title Auth Service - Component Diagram
+
 !include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Component.puml
 
 Person(user, "User", "Authenticates and authorizes")
 Person(admin, "Admin", "Manages users and roles")
-System_Ext(nginx, "Nginx", "API Gateway")
-System_Ext(house_service, "House Service", "Validates user permissions")
-System_Ext(device_service, "Device Service", "Validates user permissions")
-System_Ext(message_queue, "Message Queue", "RabbitMQ")
+
+Container_Ext(nginx, "Nginx", "API Gateway")
+Container_Ext(house_service, "House Service", "Uses Auth Service for access-related checks")
+Container_Ext(device_service, "Device Service", "Uses Auth Service for access-related checks")
+Container_Ext(message_queue, "Event Bus", "RabbitMQ / AMQP")
 
 rectangle "PostgreSQL Server" as Database {
   package "Cluster" {
@@ -16,31 +19,35 @@ rectangle "PostgreSQL Server" as Database {
 }
 
 Container_Boundary(auth_service, "Auth Service") {
-  Component(api_controller, "API Controller", "Go", "Handles auth requests")
-  Component(auth_manager, "Auth Manager", "Go", "Core auth logic")
-  Component(user_manager, "User Manager", "Go", "Manages user accounts")
+  Component(api_controller, "API Controller", "Go", "Entry point for synchronous auth requests")
+  Component(auth_manager, "Auth Manager", "Go", "Core authentication and authorization logic")
+  Component(user_manager, "User Manager", "Go", "Manages user accounts and roles")
   Component(token_manager, "Token Manager", "Go", "Issues and validates tokens")
-  Component(auth_repository, "Auth Repository", "Go", "Database access layer")
-  Component(event_publisher, "Event Publisher", "Go", "Sends auth events")
+  Component(auth_repository, "Auth Repository", "Go", "Reads and writes authentication data")
+  Component(event_publisher, "Event Publisher", "Go", "Publishes asynchronous auth events")
 }
 
-' External gateway
+' Synchronous interactions via API Gateway
 Rel(user, nginx, "Sends authentication requests", "HTTP")
 Rel(admin, nginx, "Sends management requests", "HTTP")
 Rel(nginx, api_controller, "Forwards requests", "HTTP")
 
 ' Internal component relationships
 Rel(api_controller, auth_manager, "Delegates requests")
-Rel(auth_manager, user_manager, "Manages users")
-Rel(auth_manager, token_manager, "Generates tokens")
+Rel(auth_manager, user_manager, "Manages users and roles")
+Rel(auth_manager, token_manager, "Generates and validates tokens")
 Rel(auth_manager, auth_repository, "Performs DB operations")
-Rel(auth_manager, event_publisher, "Triggers events")
+Rel(auth_manager, event_publisher, "Triggers domain events")
 
-' External relationships
-Rel(api_controller, house_service, "Validates permissions", "HTTP")
-Rel(api_controller, device_service, "Validates permissions", "HTTP")
-Rel(event_publisher, message_queue, "Sends auth events", "AMQP")
-Rel(auth_repository, authdb, "Reads/writes user data")
+' Synchronous service-to-service interactions
+Rel(api_controller, house_service, "Provides access validation data", "HTTP")
+Rel(api_controller, device_service, "Provides access validation data", "HTTP")
+
+' Asynchronous interaction through broker
+Rel(event_publisher, message_queue, "Publishes auth events", "AMQP")
+
+' Database interaction
+Rel(auth_repository, authdb, "Reads/Writes user data", "SQL")
 
 ' Key responsibilities
 note right of auth_manager

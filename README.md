@@ -78,14 +78,14 @@
 
 **Диаграмма контейнеров (Containers)**
 
-![title_SmartHouse_Container_Diagram_top_to_bottom_direction.png](diagrams%2Fcontainer%2Ftitle_SmartHouse_Container_Diagram_top_to_bottom_direction.png)
+![Container-SmartHouse_Container_Diagram.png](diagrams%2Fcontainer%2FContainer-SmartHouse_Container_Diagram.png)
 
 **Диаграмма компонентов (Components)**
 
-![title_Auth_Service___Component_Diagram.png](diagrams%2Fcomponent%2Ftitle_Auth_Service___Component_Diagram.png)
-![title_Device_Control_Service___Component_Diagram.png](diagrams%2Fcomponent%2Ftitle_Device_Control_Service___Component_Diagram.png)
-![title_House_Control_Service___Component_Diagram.png](diagrams%2Fcomponent%2Ftitle_House_Control_Service___Component_Diagram.png)
-![title_Telemetry_Control_Service___Component_Diagram.png](diagrams%2Fcomponent%2Ftitle_Telemetry_Control_Service___Component_Diagram.png)
+![Component_AuthService-Auth_Service___Component_Diagram.png](diagrams%2Fcomponent%2FComponent_AuthService-Auth_Service___Component_Diagram.png)
+![Component_DeviceControlService-Device_Control_Service___Component_Diagram.png](diagrams%2Fcomponent%2FComponent_DeviceControlService-Device_Control_Service___Component_Diagram.png)
+![Component_HouseControlService-House_Control_Service___Component_Diagram.png](diagrams%2Fcomponent%2FComponent_HouseControlService-House_Control_Service___Component_Diagram.png)
+![Component_TelemetryControlService-Telemetry_Control_Service___Component_Diagram.png](diagrams%2Fcomponent%2FComponent_TelemetryControlService-Telemetry_Control_Service___Component_Diagram.png)
 **Диаграмма кода (Code)**
 
 ![title_Device_Control_Service_Code_Diagram.png](diagrams%2FCode%2Ftitle_Device_Control_Service_Code_Diagram.png)

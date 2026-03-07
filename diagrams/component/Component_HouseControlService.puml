@@ -1,12 +1,15 @@
-@startuml title House Control Service - Component Diagram
+@startuml
+title House Control Service - Component Diagram
+
 !include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Component.puml
 
 Person(user, "User", "Manages homes and rooms")
 Person(admin, "Admin", "Configures house settings")
-System_Ext(nginx, "Nginx", "API Gateway")
-System_Ext(auth_service, "Auth Service", "Validates user permissions")
-System_Ext(device_service, "Device Service", "Manages devices in homes")
-System_Ext(message_queue, "Message Queue", "RabbitMQ")
+
+Container_Ext(nginx, "Nginx", "API Gateway")
+Container_Ext(auth_service, "Auth Service", "Validates user permissions")
+Container_Ext(device_service, "Device Service", "Manages devices in homes")
+Container_Ext(message_queue, "Event Bus", "RabbitMQ / AMQP")
 
 rectangle "PostgreSQL Server" as Database {
   package "Cluster" {
@@ -16,10 +19,10 @@ rectangle "PostgreSQL Server" as Database {
 }
 
 Container_Boundary(house_service, "House Control Service") {
-  Component(api_controller, "API Controller", "Go", "Handles house requests")
-  Component(house_manager, "House Manager", "Go", "Core house logic")
+  Component(api_controller, "API Controller", "Go", "Entry point for house management requests")
+  Component(house_manager, "House Manager", "Go", "Core house management logic and orchestration")
   Component(house_repository, "House Repository", "Go", "Database access layer")
-  Component(event_publisher, "Event Publisher", "Go", "Sends house events")
+  Component(event_publisher, "Event Publisher", "Go", "Publishes house-related events")
 }
 
 ' External gateway
@@ -35,10 +38,9 @@ Rel(house_manager, event_publisher, "Triggers events")
 ' External relationships
 Rel(api_controller, auth_service, "Validates permissions", "HTTP")
 Rel(house_manager, device_service, "Validates device ownership", "HTTP")
-Rel(event_publisher, message_queue, "Sends house events", "AMQP")
-Rel(house_repository, maindb, "Reads/writes house data")
+Rel(event_publisher, message_queue, "Publishes house events", "AMQP")
+Rel(house_repository, maindb, "Reads/Writes house data", "SQL")
 
-' Key responsibilities
 note right of house_manager
   <b>House Manager Responsibilities</b>
   - Creates and manages homes

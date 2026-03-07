@@ -1,12 +1,15 @@
-@startuml title Device Control Service - Component Diagram
+@startuml
+title Device Control Service - Component Diagram
+
 !include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Component.puml
 
 Person(admin, "Admin", "Manages devices")
 Person(user, "User", "Uses devices")
-System_Ext(nginx, "Nginx", "API Gateway")
-System_Ext(house_service, "House Service", "Manages homes and rooms")
-System_Ext(telemetry_service, "Telemetry Service", "Processes sensor data")
-System_Ext(message_queue, "Message Queue", "RabbitMQ")
+
+Container_Ext(nginx, "Nginx", "API Gateway")
+Container_Ext(house_service, "House Service", "Manages homes and rooms")
+Container_Ext(telemetry_service, "Telemetry Service", "Processes sensor data")
+Container_Ext(message_queue, "Event Bus", "RabbitMQ / AMQP")
 
 rectangle "PostgreSQL Server" as Database {
   package "Cluster" {
@@ -16,13 +19,13 @@ rectangle "PostgreSQL Server" as Database {
 }
 
 Container_Boundary(device_service, "Device Control Service") {
-  Component(api_controller, "API Controller", "Go", "Handles incoming requests")
-  Component(device_manager, "Device Manager", "Go", "Core device logic")
+  Component(api_controller, "API Controller", "Go", "Entry point for device requests")
+  Component(device_manager, "Device Manager", "Go", "Core device management logic")
   Component(registration_handler, "Registration Handler", "Go", "Registers new devices")
   Component(property_manager, "Property Manager", "Go", "Manages device settings")
   Component(state_manager, "State Manager", "Go", "Tracks device states")
   Component(device_repository, "Device Repository", "Go", "Database access layer")
-  Component(message_publisher, "Message Publisher", "Go", "Sends events to queue")
+  Component(message_publisher, "Message Publisher", "Go", "Publishes device events")
 }
 
 ' External gateway
@@ -40,11 +43,10 @@ Rel(device_manager, message_publisher, "Triggers events")
 
 ' External relationships
 Rel(registration_handler, house_service, "Validates home ownership", "HTTP")
-Rel(message_publisher, message_queue, "Sends device events", "AMQP")
 Rel(api_controller, telemetry_service, "Provides device info", "HTTP")
-Rel(device_repository, maindb, "Reads/writes device data")
+Rel(message_publisher, message_queue, "Publishes device events", "AMQP")
+Rel(device_repository, maindb, "Reads/Writes device data", "SQL")
 
-' Key responsibilities
 note right of device_manager
   <b>Device Manager Responsibilities</b>
   - Registers new devices
