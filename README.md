@@ -92,7 +92,7 @@
 
 # Задание 3. Разработка ER-диаграммы
 
-![title_Smart_House_System_ER_Diagram.png](diagrams%2FER%2Ftitle_Smart_House_System_ER_Diagram.png)
+![ER-Smart_House_System_ER_Diagram.png](diagrams%2FER%2FER-Smart_House_System_ER_Diagram.png)
 
 # Задание 4. Создание и документирование API
 
