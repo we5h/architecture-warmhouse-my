@@ -1,0 +1,58 @@
+@startuml
+title Telemetry Control Service - Component Diagram
+
+!include https://raw.githubusercontent.com/plantuml-stdlib/C4-PlantUML/master/C4_Component.puml
+
+Person(user, "User", "Views telemetry data")
+Person(admin, "Admin", "Configures telemetry settings")
+
+Container_Ext(nginx, "Nginx", "API Gateway")
+Container_Ext(device_service, "Device Service", "Provides device information")
+Container_Ext(smart_device, "Smart Device", "Generates telemetry data")
+Container_Ext(message_queue, "Event Bus", "RabbitMQ / AMQP")
+Container_Ext(auth_service, "Auth Service", "Validates user permissions")
+
+rectangle "PostgreSQL Server" as Database {
+  package "Cluster" {
+    database "AuthDB" as authdb
+    database "MainDB" as maindb
+  }
+}
+
+Container_Boundary(telemetry_service, "Telemetry Control Service") {
+  Component(api_controller, "API Controller", "Go", "Entry point for telemetry requests")
+  Component(telemetry_manager, "Telemetry Manager", "Go", "Core telemetry logic and orchestration")
+  Component(data_processor, "Data Processor", "Go", "Processes raw telemetry data")
+  Component(data_validator, "Data Validator", "Go", "Validates data quality")
+  Component(telemetry_repository, "Telemetry Repository", "Go", "Database access layer")
+  Component(event_publisher, "Event Publisher", "Go", "Publishes telemetry events")
+}
+
+' External gateway
+Rel(user, nginx, "Sends data requests", "HTTP")
+Rel(admin, nginx, "Sends configuration requests", "HTTP")
+Rel(nginx, api_controller, "Forwards requests", "HTTP")
+
+' Internal component relationships
+Rel(api_controller, telemetry_manager, "Delegates requests")
+Rel(telemetry_manager, data_processor, "Processes data")
+Rel(telemetry_manager, data_validator, "Validates data")
+Rel(telemetry_manager, telemetry_repository, "Performs DB operations")
+Rel(telemetry_manager, event_publisher, "Triggers events")
+
+' External relationships
+Rel(api_controller, auth_service, "Validates permissions", "HTTP")
+Rel(api_controller, smart_device, "Receives telemetry data", "HTTP")
+Rel(telemetry_manager, device_service, "Fetches device info", "HTTP")
+Rel(event_publisher, message_queue, "Publishes telemetry events", "AMQP")
+Rel(telemetry_repository, maindb, "Reads/Writes telemetry data", "SQL")
+
+note right of telemetry_manager
+  <b>Telemetry Manager Responsibilities</b>
+  - Processes incoming telemetry data
+  - Validates data quality and format
+  - Stores data in database
+  - Coordinates with device service
+end note
+
+@enduml

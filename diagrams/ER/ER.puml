@@ -1,0 +1,131 @@
+@startuml
+title Smart House System ER Diagram
+
+' ======================
+' AUTH DATABASE
+' ======================
+rectangle "AuthDB" {
+  entity User {
+    * id : integer
+    username : string
+    email : string
+    password_hash : string
+    created_at : timestamp
+    updated_at : timestamp
+  }
+
+  entity Role {
+    * id : integer
+    name : string
+    description : string
+  }
+
+  entity Permission {
+    * id : integer
+    name : string
+    description : string
+  }
+
+  entity Token {
+    * id : integer
+    user_id : integer
+    token : string
+    expires_at : timestamp
+    created_at : timestamp
+  }
+
+  entity UserRole {
+    * user_id : integer
+    * role_id : integer
+  }
+
+  entity RolePermission {
+    * role_id : integer
+    * permission_id : integer
+  }
+}
+
+' ======================
+' MAIN DATABASE
+' ======================
+rectangle "MainDB" {
+  entity House {
+    * id : integer
+    name : string
+    owner_id : integer
+    created_at : timestamp
+    updated_at : timestamp
+  }
+
+  entity DeviceType {
+    * id : integer
+    name : string
+    description : string
+  }
+
+  entity Device {
+    * id : integer
+    name : string
+    type_id : integer
+    status : string
+    house_id : integer
+    created_at : timestamp
+    updated_at : timestamp
+  }
+
+  entity DeviceProperty {
+    * device_id : integer
+    property_name : string
+    value : jsonb
+    updated_at : timestamp
+  }
+
+entity DeviceState {
+  * id : integer
+  device_id : integer
+  state_name : string
+  value : jsonb
+  updated_at : timestamp
+}
+
+note right of DeviceProperty
+  DeviceProperty — текущие конфигурационные
+  свойства устройства (без хранения истории)
+  UNIQUE(device_id, property_name)
+end note
+
+note right of DeviceState
+  DeviceState — текущее операционное
+  состояние устройства (обновляется в runtime)
+  UNIQUE(device_id, state_name)
+end note
+
+  entity Telemetry {
+    * id : integer
+    device_id : integer
+    value : numeric
+    type : string
+    timestamp : timestamp
+  }
+}
+
+' ======================
+' RELATIONSHIPS
+' ======================
+User ||--o{ UserRole : "1 to N"
+Role ||--o{ UserRole : "1 to N"
+Role ||--o{ RolePermission : "1 to N"
+Permission ||--o{ RolePermission : "1 to N"
+User ||--o{ Token : "1 to N"
+
+User ||--o{ House : "owns >"
+House ||--o{ Device : "contains >"
+DeviceType ||--o{ Device : "defines >"
+Device ||--o{ DeviceProperty : "has current properties >"
+Device ||--o{ DeviceState : "has current states >"
+Device ||--o{ Telemetry : "generates >"
+
+' Cross-DB relationships (logical)
+User ||..o{ House : "owns >"
+
+@enduml

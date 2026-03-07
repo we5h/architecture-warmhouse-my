@@ -1,0 +1,21 @@
+@startuml
+title WarmHouse System Context Diagram
+
+top to bottom direction
+
+!includeurl https://raw.githubusercontent.com/RicardoNiepel/C4-PlantUML/master/C4_Context.puml
+
+Person(user, "User", "Controls the house heating system and checks the temperature")
+Person(installer, "Installation Specialist", "Installs and configures the equipment during system setup")
+
+System(warmHouse, "WarmHouse System", "System managing house temperature")
+
+System_Ext(tempSensor, "Temperature Sensor", "Provides temperature data")
+System_Ext(heatingController, "Heating Controller", "Device that receives commands to control the heating system")
+
+Rel(user, warmHouse, "Uses the system")
+Rel(installer, warmHouse, "Configures and registers equipment")
+Rel(warmHouse, tempSensor, "Requests temperature data")
+Rel(warmHouse, heatingController, "Sends heating control commands")
+
+@enduml

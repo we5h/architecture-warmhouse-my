@@ -1,0 +1,57 @@
+@startuml
+title SmartHouse Container Diagram
+top to bottom direction
+
+!includeurl https://raw.githubusercontent.com/RicardoNiepel/C4-PlantUML/master/C4_Container.puml
+
+Person(user, "User", "A user of the smart house system")
+Person(admin, "Admin", "Manages the smart house system")
+
+System_Boundary(SmartHouseSystem, "SmartHouse System") {
+  Container(GateWay, "GateWay API", "Nginx", "Distributes and balances synchronous HTTP requests")
+  Container(AuthService, "AuthService", "Go, Gin", "Domain: User Access. Authentication, authorization")
+  Container(HouseControlService, "HouseControlService", "Go, Gin", "Domain: House Management. Handles houses CRUD")
+  Container(DeviceControlService, "DeviceControlService", "Go, Gin", "Domain: Device Management. Handles devices CRUD")
+  Container(TelemetryControlService, "TelemetryControlService", "Go, Gin", "Domain: Telemetry. Handles telemetry data CRUD")
+  Container(RabbitMQ, "Event Bus", "RabbitMQ / AMQP", "Handles asynchronous messaging between services")
+
+  rectangle "PostgreSQL Server" as Database {
+    package "Cluster" {
+      database "AuthDB" as authdb
+      database "MainDB" as maindb
+    }
+  }
+}
+
+System_Ext(SmartDevice, "Any Smart Device", "A device that provides telemetry data")
+
+Rel(user, GateWay, "Uses the system", "HTTPS")
+Rel(admin, GateWay, "Manages the system", "HTTPS")
+
+' Synchronous interactions through Gateway
+Rel(GateWay, AuthService, "Authentication, authorization", "HTTP")
+Rel(GateWay, HouseControlService, "Home requests", "HTTP")
+Rel(GateWay, DeviceControlService, "Device requests", "HTTP")
+Rel(GateWay, TelemetryControlService, "Telemetry requests", "HTTP")
+
+' Database interactions
+Rel(AuthService, authdb, "Reads/Writes user data", "SQL")
+Rel(HouseControlService, maindb, "Reads/Writes house data", "SQL")
+Rel(TelemetryControlService, maindb, "Reads/Writes telemetry data", "SQL")
+Rel(DeviceControlService, maindb, "Reads/Writes device data", "SQL")
+
+' Asynchronous interactions through broker
+Rel(AuthService, RabbitMQ, "Publishes/subscribes messages", "AMQP")
+Rel(HouseControlService, RabbitMQ, "Publishes/subscribes messages", "AMQP")
+Rel(TelemetryControlService, RabbitMQ, "Publishes/subscribes messages", "AMQP")
+Rel(DeviceControlService, RabbitMQ, "Publishes/subscribes messages", "AMQP")
+
+' External device interaction
+Rel(TelemetryControlService, SmartDevice, "Fetch telemetry data", "HTTP")
+
+' Cross-service synchronous HTTP communications
+Rel(DeviceControlService, HouseControlService, "Validates home ownership", "HTTP/REST")
+Rel(TelemetryControlService, DeviceControlService, "Fetches device info", "HTTP/REST")
+Rel(HouseControlService, DeviceControlService, "Manages device assignments", "HTTP/REST")
+
+@enduml
