@@ -1,0 +1,192 @@
+asyncapi: 2.6.0
+info:
+  title: Smart House Event API
+  version: 1.0.0
+  description: Asynchronous events published by Device Service and Telemetry Service via RabbitMQ
+
+servers:
+  rabbitmq:
+    url: rabbitmq.smarthouse.com:5672
+    protocol: amqp
+
+channels:
+  device.created:
+    description: Event emitted when a new device is registered
+    publish:
+      summary: Device created event
+      message:
+        $ref: '#/components/messages/DeviceCreated'
+
+  device.updated:
+    description: Event emitted when a device is updated
+    publish:
+      summary: Device updated event
+      message:
+        $ref: '#/components/messages/DeviceUpdated'
+
+  device.deleted:
+    description: Event emitted when a device is deleted
+    publish:
+      summary: Device deleted event
+      message:
+        $ref: '#/components/messages/DeviceDeleted'
+
+  telemetry.received:
+    description: Event emitted when new telemetry data is accepted
+    publish:
+      summary: Telemetry received event
+      message:
+        $ref: '#/components/messages/TelemetryReceived'
+
+components:
+  messages:
+    DeviceCreated:
+      name: DeviceCreated
+      title: Device created event
+      payload:
+        allOf:
+          - $ref: '#/components/schemas/BaseEvent'
+          - type: object
+            properties:
+              event_type:
+                type: string
+                example: "device.created"
+              data:
+                $ref: '#/components/schemas/DevicePayload'
+            required:
+              - event_type
+              - data
+
+    DeviceUpdated:
+      name: DeviceUpdated
+      title: Device updated event
+      payload:
+        allOf:
+          - $ref: '#/components/schemas/BaseEvent'
+          - type: object
+            properties:
+              event_type:
+                type: string
+                example: "device.updated"
+              data:
+                $ref: '#/components/schemas/DevicePayload'
+            required:
+              - event_type
+              - data
+
+    DeviceDeleted:
+      name: DeviceDeleted
+      title: Device deleted event
+      payload:
+        allOf:
+          - $ref: '#/components/schemas/BaseEvent'
+          - type: object
+            properties:
+              event_type:
+                type: string
+                example: "device.deleted"
+              data:
+                type: object
+                properties:
+                  id:
+                    type: integer
+                    example: 201
+                required:
+                  - id
+            required:
+              - event_type
+              - data
+
+    TelemetryReceived:
+      name: TelemetryReceived
+      title: Telemetry received event
+      payload:
+        allOf:
+          - $ref: '#/components/schemas/BaseEvent'
+          - type: object
+            properties:
+              event_type:
+                type: string
+                example: "telemetry.received"
+              data:
+                $ref: '#/components/schemas/TelemetryPayload'
+            required:
+              - event_type
+              - data
+
+  schemas:
+    BaseEvent:
+      type: object
+      properties:
+        event_id:
+          type: string
+          example: "evt-123"
+        occurred_at:
+          type: string
+          format: date-time
+          example: "2023-10-05T14:48:00Z"
+      required:
+        - event_id
+        - occurred_at
+
+    DevicePayload:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 201
+        name:
+          type: string
+          example: "Thermostat"
+        type:
+          type: string
+          example: "thermostat"
+        status:
+          type: string
+          example: "online"
+        house_id:
+          type: integer
+          example: 101
+        created_at:
+          type: string
+          format: date-time
+          example: "2023-10-05T14:48:00Z"
+        updated_at:
+          type: string
+          format: date-time
+          example: "2023-10-05T15:30:22Z"
+      required:
+        - id
+        - name
+        - type
+        - status
+        - house_id
+        - created_at
+        - updated_at
+
+    TelemetryPayload:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 501
+        device_id:
+          type: integer
+          example: 201
+        type:
+          type: string
+          example: "temperature"
+        value:
+          type: number
+          format: float
+          example: 22.5
+        timestamp:
+          type: string
+          format: date-time
+          example: "2023-10-05T14:48:00Z"
+      required:
+        - id
+        - device_id
+        - type
+        - value
+        - timestamp

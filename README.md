@@ -102,7 +102,30 @@
 
 ### 2. Документация API
 
-[OpenApi_DeviceControlService.yaml](diagrams%2Fapi%2FOpenApi_DeviceControlService.yaml)
+
+#### Асинхронное взаимодействие
+
+**AsyncAPI**
+
+Спецификация событийной части системы (RabbitMQ / AMQP):
+
+- [AsyncApi_SmartHouse.yaml](diagrams/api/AsyncApi_SmartHouse.yaml)
+
+---
+
+#### Синхронное взаимодействие (REST API)
+
+**Device Control Service**
+
+OpenAPI спецификация сервиса управления устройствами:
+
+- [OpenApi_DeviceControlService.yaml](diagrams/api/DeviceControlService/OpenApi_DeviceControlService.yaml)
+
+**Telemetry Control Service**
+
+OpenAPI спецификация сервиса обработки телеметрии:
+
+- [OpenApi_TelemetryControlService.yaml](diagrams/api/TelemetryControlService/OpenApi_TelemetryControlService.yaml)
 
 # Задание 5. Работа с docker и docker-compose
 
